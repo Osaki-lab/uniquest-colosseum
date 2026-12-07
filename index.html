@@ -322,7 +322,7 @@ function pop(text,el,cls=""){if(skipping||!el)return;const p=document.createElem
   p.animate([{transform:"translate(-50%,-50%) scale(.4)",opacity:0},{transform:"translate(-50%,-90%) scale(1.15)",opacity:1,offset:.25},{transform:"translate(-50%,-200%) scale(1)",opacity:0}],{duration:1300/speed,easing:"ease-out"}).onfinish=()=>p.remove();}
 function shake(k=1){if(skipping||RM)return;$("arena").animate([0,1,2,3,4,5].map(i=>({transform:i===5?"none":`translate(${(Math.random()-.5)*18*k}px,${(Math.random()-.5)*12*k}px)`})),{duration:380/speed});}
 function flash(o=.8){if(skipping)return;$("flash").animate([{opacity:o},{opacity:0}],{duration:300/speed});}
-function setHP(id){const el=fEl(id);if(!el)return;const h=Math.max(0,game.hp[id]);const i=el.querySelector(".hp i");i.style.width=h+"%";i.style.background=h>50?"#5cdb6e":h>25?"#f2c230":"#e2574c";}
+function setHP(id){const el=fEl(id);if(!el)return;const h=Math.max(game.alive.includes(id)&&!(game.koing||[]).includes(id)?(game.hp[id]>0?game.hp[id]:4):0,Math.min(100,game.hp[id]));const i=el.querySelector(".hp i");i.style.width=h+"%";i.style.background=h>50?"#5cdb6e":h>25?"#f2c230":"#e2574c";}
 async function big(text,ms=700){if(skipping)return;const b=document.createElement("div");b.className="big";b.textContent=text;$("arena").appendChild(b);
   await b.animate([{transform:"scale(2.2)",opacity:0},{transform:"scale(1)",opacity:1,offset:.3},{transform:"scale(1)",opacity:1,offset:.75},{transform:"scale(.8)",opacity:0}],{duration:ms/speed}).finished.catch(()=>{});b.remove();}
 let telTimer=null;
@@ -378,7 +378,10 @@ function buildPrompt(stage,list,k,final,imgIds){
 - 特性に数と単位があれば、それを技の根拠にし、valueにその数＋単位を書く（例 "40 km/h"、"0.8 t"）。単位を比べるときはそろえて考える。
 - 明るいスポーツの試合として描く。けが・血・残酷な表現は使わない。
 - 脱落キャラにも良かった点をひと言。やさしい日本語（小学校高学年が読める）。
-- 場外になるキャラのHPが最後に一番低くなるよう、damageを配分する。全員に1回以上は見せ場を作る。
+- 全員がHP100から始まる。生き残るキャラも含めて、全員が1回以上target（技を受ける側）になること。
+- damageの目安：hit 10〜25、crit 25〜40、guard 5〜10、miss 0、power（自分を強くする）0。
+- 合計で、場外になるキャラは70以上、生き残るキャラは20〜60くらいのダメージを受けるように配分する（生き残りもHPが減る接戦にする）。
+- 全員に1回以上は見せ場（actorになる手）を作る。
 ${imgNote}
 キャラクター：
 ${lines}
@@ -414,7 +417,7 @@ $("fightBtn").onclick=async()=>{
   if(final&&outs.length<k){const keep=game.alive.find(id=>!outs.find(p=>p.id===id));outs=game.alive.filter(id=>id!==keep).map(id=>outs.find(p=>p.id===id)||{id,reason:"惜しくも届かず。"});}
   if(!outs.length){telop("AIが場外のキャラを選べませんでした。もう一度押してください。");show("playPanel",false);show("ctrlPanel",true);return;}
   const turns=(Array.isArray(r.turns)?r.turns:[]).filter(t=>t&&ok(t.actor)).slice(0,14).map(t=>({actor:String(t.actor),target:t.target&&ok(t.target)&&String(t.target)!==String(t.actor)?String(t.target):null,
-    move:String(t.move||"わざ").slice(0,14),value:String(t.value||"").slice(0,20),effect:["hit","crit","miss","guard","power"].includes(t.effect)?t.effect:"hit",damage:Math.max(0,Math.min(45,Math.round(+t.damage||0))),text:String(t.text||"")}));
+    move:String(t.move||"わざ").slice(0,14),value:String(t.value||"").slice(0,20),effect:["hit","crit","miss","guard","power"].includes(t.effect)?t.effect:"hit",damage:Math.max({hit:10,crit:25,guard:6,miss:0,power:0}[["hit","crit","miss","guard","power"].includes(t.effect)?t.effect:"hit"],Math.min(45,Math.round(+t.damage||0))),text:String(t.text||"")}));
   await playRound(r,turns,outs,final);};
 
 $("abortBtn").onclick=()=>ctl&&ctl.abort();
@@ -447,6 +450,7 @@ async function playRound(r,turns,outs,final){
   // 場外
   const outIds=outs.map(o=>o.id);
   telop(`場外は… ${outIds.map(id=>byId(id).name).join("・")}！`);await wait(900);
+  game.koing=outIds;
   for(const o of outs){const el=fEl(o.id);game.hp[o.id]=0;setHP(o.id);
     if(el){const st=document.createElement("div");st.className="stamp";st.textContent="場外！";el.appendChild(st);SFX.ko();shake(1);
       if(!RM){st.animate([{transform:"translate(-50%,0) rotate(-14deg) scale(3)",opacity:0},{transform:"translate(-50%,0) rotate(-14deg) scale(1)",opacity:1}],{duration:260});await wait(650);
