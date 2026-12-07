@@ -7,341 +7,362 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
-:root{
-  --bg:#f9f2e3; --card:#fffaf0; --ink:#2b2a33; --sub:#6b6577; --line:#e4d8bf;
-  --accent:#e2574c; --ok:#2f9e6e; --out:#b9b2a5; --gold:#d9a400;
-}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"Zen Kaku Gothic New",system-ui,sans-serif;line-height:1.6}
+/* VOICE  子ども向けの大会。明るく、でも先生が画面共有で進めやすく
+   IDEA   コロシアムの観客席から見る闘技場。ステージ名が大きく出る
+   PICTURE 参加キャラの肖像が並ぶアリーナと、AI実況のボード
+   COLOUR クリーム地＋虹の帯（NIJIN理科のサムネと同じ）、墨、赤のアクセント、金の優勝
+   TYPE   Zen Kaku Gothic New 900 / 500
+   LAYOUT 上にステージ帯、下に実況ボードと参加キャラ。スマホは縦積み */
+:root{color-scheme:light dark;--bg:light-dark(#f9f2e3,#1d1a16);--card:light-dark(#fffaf0,#29251f);--panel:light-dark(#ffffff,#332e27);--ink:light-dark(#2b2a33,#f3ece0);--sub:light-dark(#6b6577,#b9b0a2);--line:light-dark(#e4d8bf,#4a4238);--accent:#e2574c;--gold:#d9a400;--out:light-dark(#b9b2a5,#6f675c)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
 .rainbow{height:8px;background:linear-gradient(90deg,#e2574c,#f29c38,#f2d03b,#5cb85c,#3b8fd9,#7b5cd6)}
-header{max-width:1100px;margin:0 auto;padding:18px 16px 8px;display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px}
-h1{margin:0;font-size:clamp(28px,5vw,44px);font-weight:900;letter-spacing:.04em}
-.tag{color:var(--sub);font-size:14px}
-nav{max-width:1100px;margin:0 auto;padding:0 16px;display:flex;gap:8px}
-nav button{flex:1;max-width:220px}
-main{max-width:1100px;margin:0 auto;padding:16px}
-button{font:inherit;font-weight:700;border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:12px;padding:10px 16px;cursor:pointer}
-button.primary{background:var(--ink);color:#fff}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(16px,3vw)}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding-top:18px}
+h1{margin:0;font-size:clamp(30px,5vw,46px);font-weight:900;line-height:1.05;letter-spacing:-.01em}
+.mode{font-size:13px;color:var(--sub)}
+nav{display:flex;gap:8px;margin:14px 0}
+button{font:inherit;font-weight:700;min-height:44px;border:2px solid var(--ink);background:var(--panel);color:var(--ink);border-radius:12px;padding:8px 16px;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #3b8fd9;outline-offset:2px}
+button.primary{background:var(--ink);color:var(--bg)}
 button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+button.small{min-height:34px;padding:2px 10px;font-size:13px;border-width:1px}
 button:disabled{opacity:.4;cursor:default}
 .panel{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px;margin-bottom:16px}
-.panel h2{margin:0 0 10px;font-size:20px}
-.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
-label{display:block;font-size:13px;color:var(--sub);font-weight:700}
-input,select{font:inherit;width:100%;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:#fff}
-.stat{display:flex;gap:6px}
-.stat input{flex:1;min-width:0}
-.stat select{width:auto}
+h2{margin:0 0 10px;font-size:20px}
+.form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.form .full{grid-column:1/-1}
+label{display:block;font-size:13px;color:var(--sub);font-weight:700;margin-bottom:2px}
+input,textarea,select{font:inherit;font-size:16px;width:100%;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}
+textarea{min-height:110px;resize:vertical}
+.imgpick{display:flex;gap:12px;align-items:center}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
-.card{background:#fff;border:2px solid var(--line);border-radius:14px;padding:12px;position:relative;transition:.4s}
-.card .name{font-weight:900;font-size:18px}
-.card .by{font-size:12px;color:var(--sub)}
-.card .stats{font-size:14px;margin-top:6px}
-.card .del{position:absolute;top:8px;right:8px;padding:2px 8px;font-size:12px;border-width:1px}
-.card.out{background:#f1ede4;border-color:var(--out);color:var(--out)}
-.card.out .name{text-decoration:line-through}
-.card.win{border-color:var(--gold);box-shadow:0 0 0 4px #f6e3a1}
-.card.danger{border-color:var(--accent)}
-.sample{font-size:11px;background:#eee;border-radius:6px;padding:0 6px;margin-left:4px}
-.topic{text-align:center;padding:18px}
-.topic .round{font-size:14px;color:var(--sub);font-weight:700}
-.topic .q{font-size:clamp(26px,5vw,40px);font-weight:900}
-.topic .hint{color:var(--sub)}
-table{width:100%;border-collapse:collapse;font-size:clamp(15px,2vw,19px)}
-th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
-td.num{font-variant-numeric:tabular-nums}
-tr.out td{color:var(--accent);font-weight:700}
-.conv{color:var(--ok);font-weight:700}
-.hide{display:none}
-.heart{border:none;background:none;font-size:15px;padding:2px 4px;color:var(--accent)}
-.champ{text-align:center;padding:24px}
-.champ .crown{font-size:56px}
-.champ .cname{font-size:clamp(28px,6vw,48px);font-weight:900}
 .note{font-size:13px;color:var(--sub)}
-@media (max-width:600px){ th:nth-child(4),td:nth-child(4){display:none} }
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px;transition:opacity .5s,border-color .3s}
+.top{display:flex;gap:10px;align-items:center}
+.pic{width:64px;height:64px;flex:none;border-radius:12px;object-fit:cover;background:var(--line);display:grid;place-items:center;font-weight:900;font-size:26px;color:#fff}
+.name{font-weight:900;font-size:18px;line-height:1.2;overflow-wrap:anywhere}
+.by{font-size:13px;color:var(--sub)}
+.trait{font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.tag{font-size:11px;background:var(--line);border-radius:6px;padding:0 6px;margin-left:4px;font-weight:700}
+.acts{display:flex;gap:6px;margin-top:auto}
+.card.out{opacity:.55;border-color:var(--out)}
+.card.out .name{text-decoration:line-through}
+.card.justout{border-color:var(--accent);opacity:1}
+.card.win{border-color:var(--gold);box-shadow:0 0 0 4px color-mix(in srgb,var(--gold) 35%,transparent)}
+.why{font-size:13px;color:var(--accent);font-weight:700}
+.stage{background:var(--ink);color:var(--bg);border-radius:16px;padding:18px 20px;margin-bottom:16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:end}
+.stage .rd{font-size:14px;font-weight:700;opacity:.8}
+.stage .st{font-size:clamp(26px,4.6vw,44px);font-weight:900;line-height:1.1;overflow-wrap:anywhere}
+.stage .alive{font-size:clamp(30px,5vw,48px);font-weight:900;text-align:right;white-space:nowrap}
+.stage .alive small{display:block;font-size:13px;font-weight:700;opacity:.8}
+.ctrl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}
+.board{min-height:120px}
+.board p{margin:0 0 8px;font-size:clamp(16px,1.8vw,19px);animation:in .5s both}
+.board .pt{border-top:2px dashed var(--line);padding-top:8px;font-weight:700}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.board p{animation:none}}
+.think{font-weight:700;color:var(--sub)}
+.champ{text-align:center;padding:8px 0}
+.champ .pic{width:120px;height:120px;margin:0 auto 8px;font-size:48px}
+.champ .cname{font-size:clamp(30px,6vw,52px);font-weight:900;line-height:1.1}
+.heart{border:none;background:none;min-height:34px;padding:2px 6px;color:var(--accent)}
+.hide{display:none!important}
+@media(max-width:600px){.form{grid-template-columns:minmax(0,1fr)}.ctrl{grid-template-columns:minmax(0,1fr)}.stage{grid-template-columns:minmax(0,1fr)}.stage .alive{text-align:left}}
 </style>
 </head>
 <body>
 <div class="rainbow"></div>
-<header>
-  <h1>ユニクエコロシアム</h1>
-  <span class="tag">推しUNITキャラ バトルロワイヤル（試作）— 単位をそろえた者だけが、生き残る。</span>
-</header>
-<nav>
-  <button id="tabEntry" class="on">① エントリー</button>
-  <button id="tabBattle">② バトル</button>
-</nav>
-<main>
-  <!-- エントリー -->
+<div class="wrap">
+  <header>
+    <h1>ユニクエコロシアム</h1>
+    <span class="mode" id="mode">読み込み中…</span>
+  </header>
+  <nav>
+    <button id="tabE" class="on">① エントリー</button>
+    <button id="tabB">② バトル</button>
+  </nav>
+
   <section id="entry">
     <div class="panel">
-      <h2>キャラクターをエントリー</h2>
+      <h2 id="formTitle">キャラクターをエントリー</h2>
       <div class="form">
-        <div><label>キャラ名</label><input id="fName" placeholder="例：キロメート"></div>
-        <div><label>作った人（ニックネーム）</label><input id="fBy" placeholder="例：そらまめ"></div>
-        <div><label>長さ</label><div class="stat"><input id="fLen" type="number" step="any" placeholder="数"><select id="uLen"></select></div></div>
-        <div><label>重さ</label><div class="stat"><input id="fMass" type="number" step="any" placeholder="数"><select id="uMass"></select></div></div>
-        <div><label>速さ</label><div class="stat"><input id="fSpd" type="number" step="any" placeholder="数"><select id="uSpd"></select></div></div>
+        <div><label for="fName">キャラ名</label><input id="fName" maxlength="30" placeholder="例：キロメート"></div>
+        <div><label for="fBy">作った人（ニックネーム）</label><input id="fBy" maxlength="20" placeholder="例：そらまめ"></div>
+        <div class="full"><label for="fTrait">特性（数＋単位を入れると強い根拠になる）</label>
+          <textarea id="fTrait" maxlength="400" placeholder="例：1歩で1km進む。体重は0.8t。時速40kmで走れるけど、急に止まれない。"></textarea></div>
+        <div class="full"><label for="fImg">画像（任意）</label>
+          <div class="imgpick"><div id="prev" class="pic">?</div><input id="fImg" type="file" accept="image/*"><button class="small" id="imgClear">画像を外す</button></div></div>
       </div>
       <div class="row">
-        <button class="primary" id="addBtn">エントリーする</button>
-        <span id="msg" class="note"></span>
+        <button class="primary" id="saveBtn">エントリーする</button>
+        <button id="cancelEdit" class="hide">直すのをやめる</button>
+        <span id="msg" class="note" role="status"></span>
       </div>
     </div>
     <div class="panel">
       <h2>エントリー中 <span id="count"></span></h2>
       <div class="grid" id="list"></div>
-      <div class="row">
-        <button id="sampleBtn">サンプル（架空キャラ）を入れる</button>
-        <button id="clearBtn">全部消す</button>
-      </div>
-      <p class="note">能力値は「数＋単位」で入れます。単位はキャラごとにバラバラでOK。バトルでは単位をそろえてから比べます。</p>
+      <p class="note">「架空」の印があるのはサンプルです。本番の前に消してください。</p>
     </div>
   </section>
 
-  <!-- バトル -->
   <section id="battle" class="hide">
     <div class="panel" id="startPanel">
-      <h2>バトルロワイヤルのルール</h2>
+      <h2>ルール</h2>
       <ol>
-        <li>毎ラウンド「お題の量」が出る（長さ・重さ・速さ）。</li>
-        <li>まず単位がバラバラのまま「だれが一番小さい？」を予想する。</li>
-        <li>「単位をそろえる」で、全員を同じ単位に換算。</li>
-        <li>小さい順に約3分の1が脱落。</li>
-        <li>残り3人以下で決勝：<b>合体技「突進パワー」＝重さ(kg)×速さ(m/s)</b>。</li>
-        <li>脱落したキャラにも ♥（推し投票）を送れる。最多は「観客賞」。</li>
+        <li>毎ラウンド、ステージ（戦う場所や競技）を決める。</li>
+        <li>AIが全員の特性を読み、そのステージで物理的にだれが不利かを判定。</li>
+        <li>約3分の1が脱落。AIが実況と「理科ポイント」を伝える。</li>
+        <li>残り3体以下で決勝。最後の1体が優勝。</li>
+        <li>脱落したキャラにも ♥（推し投票）を送れる。最多は観客賞。</li>
       </ol>
-      <button class="primary" id="startBtn">バトル開始！</button>
-      <span id="startMsg" class="note"></span>
+      <button class="primary" id="startBtn">大会をはじめる</button>
+      <span id="startMsg" class="note" role="status"></span>
     </div>
+
     <div id="arena" class="hide">
-      <div class="panel topic">
-        <div class="round" id="roundLabel"></div>
-        <div class="q" id="topicLabel"></div>
-        <div class="hint" id="hintLabel"></div>
+      <div class="stage">
+        <div><div class="rd" id="rd"></div><div class="st" id="st">ステージを選ぼう</div></div>
+        <div class="alive" id="alive"></div>
       </div>
-      <div class="panel">
-        <table>
-          <thead><tr><th>キャラ</th><th>そのままの値</th><th id="thConv">そろえた値</th><th>作った人</th></tr></thead>
-          <tbody id="tbody"></tbody>
-        </table>
-        <div class="row">
-          <button class="primary" id="convBtn">単位をそろえる</button>
-          <button class="primary hide" id="elimBtn">脱落者を発表</button>
-          <button class="primary hide" id="nextBtn">次のラウンドへ</button>
-          <span id="elimMsg" class="note"></span>
+      <div class="panel" id="ctrlPanel">
+        <div class="ctrl">
+          <div><label for="stageIn">ステージ（自由に書ける）</label>
+            <input id="stageIn" list="stages" placeholder="例：宇宙空間">
+            <datalist id="stages"></datalist></div>
+          <div class="row" style="margin:0">
+            <button id="dice">サイコロで決める</button>
+            <button class="primary" id="fightBtn">AI判定スタート</button>
+          </div>
         </div>
+        <div class="row"><label style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" id="quick" checked style="width:auto">速さ優先（授業中はこちら）</label></div>
       </div>
-      <div class="panel hide" id="champPanel">
-        <div class="champ">
-          <div class="crown">👑</div>
-          <div class="cname" id="champName"></div>
-          <div id="champBy" class="note"></div>
-          <p id="audience"></p>
-          <button id="againBtn">もう一度</button>
-        </div>
+      <div class="panel board" id="board">
+        <p class="note">ステージを決めて「AI判定スタート」を押すと、ここに実況が出ます。</p>
       </div>
-      <div class="panel">
-        <h2>参加キャラ</h2>
-        <div class="grid" id="fighters"></div>
+      <div class="row" style="margin:-4px 0 16px">
+        <button id="speakBtn" class="hide">実況を読み上げる</button>
+        <button id="stopBtn" class="hide">止める</button>
+        <button class="primary hide" id="nextBtn">次のラウンドへ</button>
       </div>
+      <div class="panel hide" id="champPanel"><div class="champ" id="champ"></div>
+        <div class="row" style="justify-content:center"><button id="againBtn">もう一度</button></div></div>
+      <div class="panel"><h2>参加キャラ</h2><div class="grid" id="fighters"></div></div>
     </div>
   </section>
-</main>
+</div>
 
 <script>
-// ===== 単位（基準：m・kg・m/s）=====
-const UNITS = {
-  len:  {label:"長さ", base:"m",   list:{"nm":1e-9,"μm":1e-6,"mm":1e-3,"cm":1e-2,"m":1,"km":1e3}},
-  mass: {label:"重さ", base:"kg",  list:{"mg":1e-6,"g":1e-3,"kg":1,"t":1e3}},
-  spd:  {label:"速さ", base:"m/s", list:{"cm/s":1e-2,"m/s":1,"km/h":1/3.6}}
-};
-const SAMPLES = [
-  ["ナノリン","サンプル",[0.5,"nm"],[3,"mg"],[2,"cm/s"]],
-  ["ミリマル","サンプル",[8,"mm"],[40,"g"],[0.3,"m/s"]],
-  ["センチョス","サンプル",[150,"cm"],[45,"kg"],[18,"km/h"]],
-  ["メートン","サンプル",[2,"m"],[60000,"g"],[6,"m/s"]],
-  ["キロメート","サンプル",[1.2,"km"],[0.8,"t"],[40,"km/h"]],
-  ["グラムン","サンプル",[30,"cm"],[900,"g"],[5,"m/s"]],
-  ["トンダー","サンプル",[5,"m"],[2,"t"],[1,"m/s"]],
-  ["ハヤテ","サンプル",[90,"cm"],[12,"kg"],[100,"km/h"]]
-];
-
-// ===== 保存 =====
-const KEY="unit-royale-v1";
-let chars=[];
-function load(){ try{ chars=JSON.parse(localStorage.getItem(KEY))||[] }catch(e){ chars=[] } }
-function save(){ try{ localStorage.setItem(KEY,JSON.stringify(chars)) }catch(e){} }
-
+{
 const $=id=>document.getElementById(id);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function fmt(n){
-  if(n===0) return "0";
-  const a=Math.abs(n);
-  if(a<0.001||a>=1e7){
-    const e=Math.floor(Math.log10(a)); const m=+(n/10**e).toPrecision(3);
-    const sup=String(e).replace(/[-0-9]/g,c=>"⁻⁰¹²³⁴⁵⁶⁷⁸⁹"["-0123456789".indexOf(c)]);
-    return m+"×10"+sup;
-  }
-  return (+n.toPrecision(4)).toLocaleString("ja-JP",{maximumFractionDigits:6});
-}
-const toBase=(k,s)=>s[0]*UNITS[k].list[s[1]];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const STAGES=["宇宙空間","深海1万m","100m走","綱引き","シーソー","電子レンジの中","南極","アリの巣の中","雷の日の野原","エレベーターの中","1年後の未来","顕微鏡の下"];
+const COLORS=["#e2574c","#f29c38","#5cb85c","#3b8fd9","#7b5cd6","#d9a400","#2aa198"];
 
-// ===== エントリー =====
-for(const [k,sel] of [["len","uLen"],["mass","uMass"],["spd","uSpd"]]){
-  $(sel).innerHTML=Object.keys(UNITS[k].list).map(u=>`<option ${u===UNITS[k].base?"selected":""}>${u}</option>`).join("");
+let chars=[], db=null, sample=null, tts=null, imgLimits=null, editId=null, pendingImg="";
+let game=null, lastSpeech="", ctl=null;
+
+/* ---------- 保存（db があれば db、なければこのブラウザ） ---------- */
+const LKEY="uniquest-colosseum";
+function localLoad(){try{chars=JSON.parse(localStorage.getItem(LKEY))||[]}catch(e){chars=[]}}
+function localSave(){try{localStorage.setItem(LKEY,JSON.stringify(chars))}catch(e){}}
+async function putChar(c){
+  if(db){await db.collection("chars").doc(c.id).set(c);}
+  else{const i=chars.findIndex(x=>x.id===c.id);if(i>=0)chars[i]=c;else chars.push(c);localSave();renderList();}
 }
-function addChar(name,by,len,mass,spd,sample){
-  chars.push({id:Date.now()+Math.random(),name,by,len,mass,spd,sample:!!sample,hearts:0});
+async function delChar(id){
+  if(db){await db.collection("chars").doc(id).delete();}
+  else{chars=chars.filter(c=>c.id!==id);localSave();renderList();}
 }
-$("addBtn").onclick=()=>{
-  const name=$("fName").value.trim(), by=$("fBy").value.trim();
-  const v=[+$("fLen").value,+$("fMass").value,+$("fSpd").value];
-  if(!name){ $("msg").textContent="キャラ名を入れてください"; return; }
-  if([$("fLen"),$("fMass"),$("fSpd")].some(i=>i.value==="")||v.some(x=>!(x>0))){ $("msg").textContent="能力値は0より大きい数で3つとも入れてください"; return; }
-  addChar(name,by||"ななし",[v[0],$("uLen").value],[v[1],$("uMass").value],[v[2],$("uSpd").value]);
-  save(); renderList();
-  $("msg").textContent=`「${name}」がエントリーしました！`;
-  ["fName","fLen","fMass","fSpd"].forEach(i=>$(i).value="");
+
+/* ---------- 画像：小さくしてから保存 ---------- */
+function shrink(file){
+  return new Promise((ok,ng)=>{
+    const img=new Image(),url=URL.createObjectURL(file);
+    img.onload=()=>{const s=Math.min(1,320/Math.max(img.width,img.height));const cv=document.createElement("canvas");
+      cv.width=Math.round(img.width*s);cv.height=Math.round(img.height*s);cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+      URL.revokeObjectURL(url);ok(cv.toDataURL("image/jpeg",.8));};
+    img.onerror=()=>{URL.revokeObjectURL(url);ng();};img.src=url;});
+}
+function toBlob(d){const [h,b]=d.split(",");const bin=atob(b);const a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:h.slice(5,h.indexOf(";"))});}
+function picHTML(c,cls="pic"){
+  if(c.img&&c.img.startsWith("data:image/"))return `<img class="${cls}" src="${esc(c.img)}" alt="">`;
+  const col=COLORS[[...String(c.name)].reduce((a,ch)=>a+ch.codePointAt(0),0)%COLORS.length];
+  return `<div class="${cls}" style="background:${col}">${esc([...String(c.name||"?")][0])}</div>`;
+}
+function setPrev(){ $("prev").outerHTML=picHTML({name:$("fName").value||"?",img:pendingImg}).replace('class="pic"','id="prev" class="pic"'); }
+
+/* ---------- エントリー ---------- */
+$("fImg").onchange=async()=>{const f=$("fImg").files[0];if(!f)return;try{pendingImg=await shrink(f);setPrev();}catch(e){$("msg").textContent="この画像は読み込めませんでした";}};
+$("imgClear").onclick=()=>{pendingImg="";$("fImg").value="";setPrev();};
+$("fName").oninput=()=>{if(!pendingImg)setPrev();};
+function resetForm(){editId=null;pendingImg="";["fName","fBy","fTrait","fImg"].forEach(i=>$(i).value="");setPrev();
+  $("formTitle").textContent="キャラクターをエントリー";$("saveBtn").textContent="エントリーする";$("cancelEdit").classList.add("hide");}
+$("cancelEdit").onclick=resetForm;
+$("saveBtn").onclick=async()=>{
+  const name=$("fName").value.trim(),by=$("fBy").value.trim()||"ななし",trait=$("fTrait").value.trim();
+  if(!name||!trait){$("msg").textContent="キャラ名と特性を入れてください";return;}
+  const old=chars.find(c=>c.id===editId);
+  const c={id:editId||("c"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),name,by,trait,img:pendingImg,sample:old?!!old.sample:false,created:old?old.created:Date.now()};
+  $("saveBtn").disabled=true;
+  try{await putChar(c);$("msg").textContent=`「${name}」を${editId?"直しました":"エントリーしました"}！`;resetForm();}
+  catch(e){$("msg").textContent=e&&e.code==="quota_exceeded"?"保存できる量がいっぱいです。画像を外すか、キャラを減らしてください":"保存できませんでした。もう一度押してください";}
+  $("saveBtn").disabled=false;
 };
-$("sampleBtn").onclick=()=>{ SAMPLES.forEach(s=>addChar(...s,true)); save(); renderList(); };
-$("clearBtn").onclick=()=>{ if(confirm("エントリーを全部消しますか？")){ chars=[]; save(); renderList(); } };
-function statLine(c){ return `長さ ${c.len[0]} ${c.len[1]}／重さ ${c.mass[0]} ${c.mass[1]}／速さ ${c.spd[0]} ${c.spd[1]}`; }
+function cardHTML(c,extra=""){
+  return `<div class="top">${picHTML(c)}<div><div class="name">${esc(c.name)}${c.sample?'<span class="tag">架空</span>':""}</div><div class="by">by ${esc(c.by)}</div></div></div>
+    <div class="trait">${esc(c.trait)}</div>${extra}`;
+}
 function renderList(){
+  chars.sort((a,b)=>(a.created||0)-(b.created||0));
   $("count").textContent=`（${chars.length}体）`;
-  $("list").innerHTML=chars.map(c=>`<div class="card"><button class="del" data-id="${c.id}">消す</button>
-    <div class="name">${esc(c.name)}${c.sample?'<span class="sample">架空</span>':""}</div>
-    <div class="by">by ${esc(c.by)}</div><div class="stats">${statLine(c)}</div></div>`).join("")||'<p class="note">まだいません。</p>';
-  document.querySelectorAll(".del").forEach(b=>b.onclick=()=>{ chars=chars.filter(c=>c.id!=b.dataset.id); save(); renderList(); });
+  $("list").innerHTML=chars.map(c=>`<div class="card">${cardHTML(c,`<div class="acts"><button class="small" data-ed="${esc(c.id)}">直す</button><button class="small" data-del="${esc(c.id)}">消す</button></div>`)}</div>`).join("")||'<p class="note">まだだれもいません。上のフォームからエントリーしよう。</p>';
 }
+$("list").onclick=async e=>{
+  const ed=e.target.dataset.ed,del=e.target.dataset.del;
+  if(ed){const c=chars.find(x=>x.id===ed);if(!c)return;editId=c.id;pendingImg=c.img||"";$("fName").value=c.name;$("fBy").value=c.by;$("fTrait").value=c.trait;setPrev();
+    $("formTitle").textContent=`「${c.name}」を直す`;$("saveBtn").textContent="直す";$("cancelEdit").classList.remove("hide");window.scrollTo({top:0,behavior:"smooth"});}
+  if(del){const b=e.target;if(b.dataset.sure){try{await delChar(del);}catch(err){$("msg").textContent="消せませんでした";}}else{b.dataset.sure="1";b.textContent="本当に消す";setTimeout(()=>{b.textContent="消す";delete b.dataset.sure;},3000);}}
+};
 
-// ===== タブ =====
-function tab(t){
-  $("entry").classList.toggle("hide",t!=="entry"); $("battle").classList.toggle("hide",t!=="battle");
-  $("tabEntry").classList.toggle("on",t==="entry"); $("tabBattle").classList.toggle("on",t==="battle");
-}
-$("tabEntry").onclick=()=>tab("entry"); $("tabBattle").onclick=()=>tab("battle");
+/* ---------- タブ ---------- */
+function tab(t){$("entry").classList.toggle("hide",t!=="E");$("battle").classList.toggle("hide",t!=="B");$("tabE").classList.toggle("on",t==="E");$("tabB").classList.toggle("on",t==="B");}
+$("tabE").onclick=()=>tab("E");$("tabB").onclick=()=>tab("B");
 
-// ===== バトル =====
-let game=null;
-const TOPICS=["len","mass","spd"];
-function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]} return a; }
+/* ---------- バトル ---------- */
+$("stages").innerHTML=STAGES.map(s=>`<option value="${esc(s)}">`).join("");
+$("dice").onclick=()=>{$("stageIn").value=STAGES[Math.floor(Math.random()*STAGES.length)];};
+const byId=id=>game.roster.find(c=>c.id===id);
 
 $("startBtn").onclick=()=>{
-  if(chars.length<2){ $("startMsg").textContent="2体以上エントリーしてください"; return; }
-  chars.forEach(c=>c.hearts=0); save();
-  game={round:0, alive:chars.map(c=>c.id), out:[], order:shuffle([...TOPICS]), stage:""};
-  $("startPanel").classList.add("hide"); $("arena").classList.remove("hide");
-  nextRound();
+  if(chars.length<2){$("startMsg").textContent="2体以上エントリーしてください";return;}
+  if(!sample){$("startMsg").textContent="AIが使えません。claude.ai でこのページを開いてください";return;}
+  game={round:1,roster:chars.map(c=>({...c})),alive:chars.map(c=>c.id),out:[],reasons:{},hearts:{},justOut:[]};
+  $("startPanel").classList.add("hide");$("arena").classList.remove("hide");$("champPanel").classList.add("hide");
+  setupRound();
 };
-$("againBtn").onclick=()=>{ game=null; $("arena").classList.add("hide"); $("startPanel").classList.remove("hide"); $("champPanel").classList.add("hide"); };
+$("againBtn").onclick=()=>{game=null;$("arena").classList.add("hide");$("startPanel").classList.remove("hide");};
 
-function byId(id){ return chars.find(c=>c.id==id); }
-function valueOf(c,topic){
-  if(topic==="final") return toBase("mass",c.mass)*toBase("spd",c.spd);
-  return toBase(topic,c[topic]);
-}
-function rawOf(c,topic){
-  if(topic==="final") return `${c.mass[0]} ${c.mass[1]} × ${c.spd[0]} ${c.spd[1]}`;
-  return `${c[topic][0]} ${c[topic][1]}`;
-}
-function convOf(c,topic){
-  if(topic==="final") return `${fmt(toBase("mass",c.mass))} kg × ${fmt(toBase("spd",c.spd))} m/s = <b>${fmt(valueOf(c,topic))} kg·m/s</b>`;
-  return `<b>${fmt(valueOf(c,topic))} ${UNITS[topic].base}</b>`;
-}
-
-function nextRound(){
-  game.round++;
+function setupRound(){
   const n=game.alive.length;
-  game.topic = n<=3 ? "final" : game.order[(game.round-1)%3];
-  if((game.round-1)%3===2) game.order=shuffle([...TOPICS]);
-  game.stage="guess";
-  $("roundLabel").textContent=`ROUND ${game.round}　残り ${n} 体`;
-  if(game.topic==="final"){
-    $("topicLabel").textContent="決勝：合体技「突進パワー」";
-    $("hintLabel").textContent="重さ(kg) × 速さ(m/s) で勝負！ いちばん大きいキャラが優勝。";
-  }else{
-    const u=UNITS[game.topic];
-    $("topicLabel").textContent=`お題：${u.label}`;
-    $("hintLabel").textContent=`単位がバラバラ…だれが一番小さい？ 予想してから ${u.base} にそろえよう。`;
-  }
-  $("convBtn").classList.remove("hide"); $("elimBtn").classList.add("hide"); $("nextBtn").classList.add("hide");
-  $("elimMsg").textContent=""; $("champPanel").classList.add("hide");
-  renderTable(); renderFighters();
+  $("rd").textContent=n<=3?`ROUND ${game.round}　決勝`:`ROUND ${game.round}`;
+  $("st").textContent="ステージを選ぼう";
+  $("alive").innerHTML=`${n}<small>体 生き残り</small>`;
+  $("stageIn").value="";$("ctrlPanel").classList.remove("hide");
+  $("board").innerHTML=`<p class="note">${n<=3?"決勝です。":""}ステージを決めて「AI判定スタート」を押すと、ここに実況が出ます。</p>`;
+  ["speakBtn","stopBtn","nextBtn"].forEach(b=>$(b).classList.add("hide"));
+  game.justOut=[];renderFighters();
 }
-function renderTable(){
-  const conv=game.stage!=="guess";
-  let rows=game.alive.map(byId);
-  if(conv) rows.sort((a,b)=>valueOf(a,game.topic)-valueOf(b,game.topic));
-  $("thConv").textContent = conv ? "そろえた値" : "そろえた値（？）";
-  $("tbody").innerHTML=rows.map(c=>{
-    const isOut=game.stage==="elim" && game.roundOut.includes(c.id);
-    return `<tr class="${isOut?"out":""}"><td><b>${esc(c.name)}</b>${isOut?"　脱落":""}</td>
-      <td class="num">${rawOf(c,game.topic)}</td>
-      <td class="num ${conv?"conv":""}">${conv?convOf(c,game.topic):"？"}</td><td>${esc(c.by)}</td></tr>`;
-  }).join("");
-}
-$("convBtn").onclick=()=>{
-  game.stage="conv"; renderTable();
-  $("convBtn").classList.add("hide"); $("elimBtn").classList.remove("hide");
-  $("elimMsg").textContent="予想は当たった？";
-};
-$("elimBtn").onclick=()=>{
-  const t=game.topic;
-  const sorted=game.alive.map(byId).sort((a,b)=>valueOf(a,t)-valueOf(b,t));
-  let out=[], note="";
-  if(t==="final"){
-    const top=valueOf(sorted[sorted.length-1],t);
-    let best=sorted.filter(c=>valueOf(c,t)===top);
-    if(best.length>1){ best=[best[Math.floor(Math.random()*best.length)]]; note="（同点はコイントスで決着）"; }
-    out=sorted.filter(c=>c.id!==best[0].id).map(c=>c.id);
-  }else{
-    const k=Math.max(1,Math.floor(sorted.length/3));
-    const cut=valueOf(sorted[k-1],t);
-    out=sorted.filter(c=>valueOf(c,t)<cut).map(c=>c.id);
-    const tied=sorted.filter(c=>valueOf(c,t)===cut);
-    // 同点はできるだけ残す。脱落0人になるときだけコイントス
-    if(out.length===0){
-      if(tied.length===sorted.length){ out=[tied[Math.floor(Math.random()*tied.length)].id]; note="（全員同点！コイントスで1体脱落）"; }
-      else if(tied.length>1){ out=[tied[Math.floor(Math.random()*tied.length)].id]; note="（同点はコイントスで決着）"; }
-      else out=[tied[0].id];
-    }else if(tied.length===1 && out.length<k){ out.push(tied[0].id); }
-  }
-  game.roundOut=out; game.stage="elim";
-  game.alive=game.alive.filter(id=>!out.includes(id)); game.out.push(...out);
-  renderTable(); renderFighters();
-  $("elimBtn").classList.add("hide");
-  $("elimMsg").textContent=`${out.map(id=>byId(id).name).join("・")} が脱落… ${note}`;
-  if(game.alive.length===1) showChamp(); else $("nextBtn").classList.remove("hide");
-};
-$("nextBtn").onclick=nextRound;
 
-function showChamp(){
+function buildPrompt(stage,list,k,final,imgIds){
+  const lines=list.map(c=>`- id:${c.id}／名前:${c.name}／特性:${c.trait.replace(/\s+/g," ")}`).join("\n");
+  const imgNote=imgIds.length?`\n画像を${imgIds.length}枚添付。順に ${imgIds.join(", ")} のキャラの絵。見た目も参考にしてよいが、判定の中心は特性。`:"";
+  return `あなたは小中学生向けの理科バトル大会「ユニクエコロシアム」の実況者です。
+キャラクターは子どもたちが「単位・物理量」をもとに作ったものです。
+ステージ：「${stage}」
+生き残り${list.length}体の中から、このステージで最も不利なキャラを、ちょうど${k}体選んで脱落させてください。${final?"（決勝です。残る1体が優勝です）":""}
+
+判定のルール：
+- 各キャラの特性を、このステージの状況で物理的に考えて判定する（重さ・速さ・大きさ・温度・時間などの性質）。
+- 特性に数と単位があれば、単位をそろえて比べ、根拠に必ず使う。
+- 話はスポーツの試合のように明るく。けが・暴力・残酷な表現は使わない（脱落は「場外」「タイムアップ」など）。
+- 子どもの作品なので、脱落したキャラにも良かった点をひと言そえる。
+- やさしい日本語（小学校高学年が読める）。漢字はふつうに使ってよい。
+${imgNote}
+キャラクター：
+${lines}
+
+次の形のJSONだけで答えてください：
+{"commentary":["実況の文（4〜6文、1文40字くらい）"],"out":[{"id":"脱落するキャラのid","reason":"脱落の理由と良かった点（50字くらい）"}],"highlight":"勝ち残ったキャラで光った1体と理由（1文）","physics":"このラウンドの理科ポイント（単位や物理量の話を1〜2文）"${final?',"champion":"優勝したキャラへのたたえる言葉（1〜2文）"':""}}`;
+}
+
+$("fightBtn").onclick=async()=>{
+  const stage=$("stageIn").value.trim()||STAGES[Math.floor(Math.random()*STAGES.length)];
+  $("stageIn").value=stage;$("st").textContent=stage;
+  const list=game.alive.map(byId),n=list.length,final=n<=3,k=final?n-1:Math.max(1,Math.floor(n/3));
+  let imgs=[],imgIds=[];
+  if(imgLimits){const w=list.filter(c=>c.img&&c.img.startsWith("data:image/"));if(w.length&&w.length<=imgLimits.maxCount){imgs=w.map(c=>toBlob(c.img));imgIds=w.map(c=>c.id);}}
+  $("ctrlPanel").classList.add("hide");
+  $("board").innerHTML=`<p class="think">AIが判定中…（${esc(stage)}で${k}体が脱落）</p><button class="small" id="abort">中止</button>`;
+  ctl=new AbortController();$("abort").onclick=()=>ctl.abort();
+  const opts={signal:ctl.signal,modelTier:$("quick").checked?"quick":"default",cache:false};
+  if(imgs.length)opts.images=imgs;
+  let r;
+  try{r=await sample.json(buildPrompt(stage,list,k,final,imgIds),opts);}
+  catch(e){
+    const m={cancelled:"中止しました。",rate_limited:"AIの利用が混んでいます。少し待ってからもう一度。",not_granted:"AIの利用が許可されていません。",refused:"AIがこの内容では判定できませんでした。ステージを変えてみてください。",invalid_json:"AIの答えがうまく読めませんでした。もう一度押してください。"};
+    $("board").innerHTML=`<p class="why">${esc(m[e&&e.code]||"うまくいきませんでした。もう一度押してください。")}</p>`;
+    $("ctrlPanel").classList.remove("hide");return;
+  }
+  // 答えの点検：生き残りのidだけ、多すぎたら切る
+  const outs=(Array.isArray(r&&r.out)?r.out:[]).filter(o=>o&&game.alive.includes(String(o.id)));
+  const uniq=[];for(const o of outs)if(!uniq.find(u=>u.id===String(o.id)))uniq.push({id:String(o.id),reason:String(o.reason||"")});
+  let picked=uniq.slice(0,k);
+  if(final&&picked.length<k){ // 決勝で数が足りないときは、選ばれなかった1体を残してほかを脱落
+    const keep=game.alive.find(id=>!picked.find(p=>p.id===id));picked=game.alive.filter(id=>id!==keep).map(id=>picked.find(p=>p.id===id)||{id,reason:"惜しくも届かず。"});
+  }
+  if(!picked.length){$("board").innerHTML='<p class="why">AIが脱落者を選べませんでした。もう一度押してください。</p>';$("ctrlPanel").classList.remove("hide");return;}
+  game.justOut=picked.map(p=>p.id);
+  picked.forEach(p=>game.reasons[p.id]=p.reason);
+  game.alive=game.alive.filter(id=>!game.justOut.includes(id));game.out.push(...game.justOut);
+  const com=(Array.isArray(r.commentary)?r.commentary:[]).map(String).slice(0,8);
+  const outNames=picked.map(p=>byId(p.id).name).join("・");
+  let html=com.map((t,i)=>`<p style="animation-delay:${i*.6}s">${esc(t)}</p>`).join("");
+  html+=`<p class="why" style="animation-delay:${com.length*.6}s">脱落：${esc(outNames)}</p>`;
+  if(r.highlight)html+=`<p style="animation-delay:${com.length*.6+.4}s">${esc(r.highlight)}</p>`;
+  if(r.physics)html+=`<p class="pt" style="animation-delay:${com.length*.6+.8}s">理科ポイント：${esc(r.physics)}</p>`;
+  $("board").innerHTML=html;
+  lastSpeech=[...com,`脱落は、${outNames}。`,r.physics?`理科ポイント。${r.physics}`:""].filter(Boolean).join("\n");
+  if(tts)$("speakBtn").classList.remove("hide");
+  $("alive").innerHTML=`${game.alive.length}<small>体 生き残り</small>`;
+  renderFighters();
+  if(game.alive.length===1)showChamp(r.champion);else{$("nextBtn").classList.remove("hide");}
+};
+$("nextBtn").onclick=()=>{if(tts)tts.stop();game.round++;setupRound();};
+
+function showChamp(msg){
   const c=byId(game.alive[0]);
-  $("champName").textContent=c.name; $("champBy").textContent=`by ${c.by}`;
-  const fav=[...chars].sort((a,b)=>b.hearts-a.hearts)[0];
-  $("audience").innerHTML = fav && fav.hearts>0 ? `観客賞（♥最多）：<b>${esc(fav.name)}</b>（♥${fav.hearts}）` : "";
+  const fav=game.out.map(byId).sort((a,b)=>(game.hearts[b.id]||0)-(game.hearts[a.id]||0))[0];
+  const fh=fav?game.hearts[fav.id]||0:0;
+  $("champ").innerHTML=`${picHTML(c)}<div class="cname">${esc(c.name)}</div><div class="by">by ${esc(c.by)}　優勝！</div>
+    ${msg?`<p>${esc(msg)}</p>`:""}${fh>0?`<p>観客賞（♥最多）：<b>${esc(fav.name)}</b>（♥${fh}）</p>`:""}`;
   $("champPanel").classList.remove("hide");
-  $("champPanel").scrollIntoView({behavior:"smooth"});
+  if(msg)lastSpeech+=`\n優勝は、${c.name}！ ${msg}`;
 }
 function renderFighters(){
-  const ids=[...game.alive,...game.out];
-  $("fighters").innerHTML=ids.map(id=>{
-    const c=byId(id), out=game.out.includes(id);
-    const win=!out && game.alive.length===1;
-    return `<div class="card ${out?"out":""} ${win?"win":""}">
-      <div class="name">${esc(c.name)}</div><div class="by">by ${esc(c.by)}</div>
-      <div class="stats">${statLine(c)}</div>
-      <button class="heart" data-id="${c.id}">♥ ${c.hearts}</button></div>`;
-  }).join("");
-  document.querySelectorAll(".heart").forEach(b=>b.onclick=()=>{
-    const c=byId(b.dataset.id); c.hearts++; save(); b.textContent=`♥ ${c.hearts}`;
-    if(game.alive.length===1) showChamp();
-  });
+  const ids=[...game.alive,...game.out.slice().reverse()];
+  const win=game.alive.length===1;
+  $("fighters").innerHTML=ids.map(id=>{const c=byId(id),out=game.out.includes(id),just=game.justOut.includes(id);
+    const extra=(out&&game.reasons[id]?`<div class="why">${esc(game.reasons[id])}</div>`:"")+`<div class="acts"><button class="heart" data-h="${esc(id)}" aria-label="${esc(c.name)}に推し投票">♥ ${game.hearts[id]||0}</button></div>`;
+    return `<div class="card ${out?"out":""} ${just?"justout":""} ${win&&!out?"win":""}">${cardHTML(c,extra)}</div>`;}).join("");
 }
+$("fighters").onclick=e=>{const id=e.target.dataset.h;if(!id)return;game.hearts[id]=(game.hearts[id]||0)+1;e.target.textContent=`♥ ${game.hearts[id]}`;
+  if(game.alive.length===1&&!$("champPanel").classList.contains("hide")){const keep=lastSpeech;showChamp(null);lastSpeech=keep;}};
 
-load(); renderList();
+$("speakBtn").onclick=async()=>{if(!tts||!lastSpeech)return;$("stopBtn").classList.remove("hide");
+  try{await tts.speak(lastSpeech.slice(0,2000),{language:"ja"});}catch(e){}$("stopBtn").classList.add("hide");};
+$("stopBtn").onclick=()=>{if(tts)tts.stop();$("stopBtn").classList.add("hide");};
+
+/* ---------- 起動 ---------- */
+setPrev();
+(async()=>{
+  const C=window.claude;
+  if(C&&C.use){
+    [db,sample,tts]=await Promise.all([C.use("db"),C.use("sample"),C.use("tts")]);
+    if(sample){try{const l=await sample.limits();imgLimits=l&&l.images?l.images:null;}catch(e){imgLimits=null;}}
+  }
+  $("mode").textContent=sample?"AI判定：使える":"AI判定：このページを claude.ai で開くと使えます";
+  if(db){
+    let timer=setTimeout(()=>{$("msg").textContent="データにまだつながりません。少し待ってください";},10000);
+    db.collection("chars").onSnapshot(s=>{chars=s.docs.map(d=>({...d.data(),id:d.id}));renderList();if(!s.metadata.fromCache){clearTimeout(timer);}},
+      ()=>{clearTimeout(timer);$("msg").textContent="データを読めませんでした（このブラウザだけに保存します）";db=null;localLoad();renderList();});
+  }else{localLoad();renderList();}
+})();
+}
 </script>
 </body>
 </html>
