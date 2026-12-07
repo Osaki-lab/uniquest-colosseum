@@ -6,4 +6,5 @@ NIJIN理科「UNIT QUEST」の推しUNITキャラ（名前・画像・特性）�
 - 公開URL：https://claude.ai/artifact/MteJ7UuW3KCKzKVTCfrmhb （claude.ai のアーティファクト・本人のみ）
 - 道具：HTML / JavaScript。AI判定・読み上げ・データ保存は claude.ai のアーティファクト機能（APIキー不要、本人のClaude利用枠）
 - サンプルキャラ6体はすべて架空（本番前に消す）
+- 演出：カウントダウン・ステージ背景・HPゲージ・ダメージ数字・場外スタンプ・紙吹雪・効果音（その場で合成）
 - 最終更新：2026-12-07
