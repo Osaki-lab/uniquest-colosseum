@@ -101,6 +101,7 @@ textarea{min-height:110px;resize:vertical}
   <header>
     <h1>ユニクエコロシアム</h1>
     <span class="mode" id="mode">読み込み中…</span>
+    <a id="aiLink" class="hide" href="https://claude.ai/artifact/7kS7MmJ7SJ2BLVGZ1G1gvt" target="_blank" rel="noopener" style="font-size:14px;font-weight:700;color:var(--accent)">AIの本気判定版で遊ぶ（claude.ai・Claudeへのログインが必要）</a>
   </header>
   <nav>
     <button id="tabE" class="on">① エントリー</button>
@@ -127,6 +128,7 @@ textarea{min-height:110px;resize:vertical}
     <div class="panel">
       <h2>エントリー中 <span id="count"></span></h2>
       <div class="grid" id="list"></div>
+      <div class="row"><button id="sampleBtn" class="hide">サンプル（架空キャラ）を入れる</button></div>
       <p class="note">「架空」の印があるのはサンプルです。本番の前に消してください。</p>
     </div>
   </section>
@@ -148,7 +150,7 @@ textarea{min-height:110px;resize:vertical}
         <label class="chk"><input type="checkbox" id="voice">実況を声で読む</label>
         <span id="startMsg" class="note" role="status"></span>
       </div>
-      <p class="note">毎ラウンド、ステージを決めるとAIが試合を組み立てます。約3分の1が場外、残り3体以下で決勝。脱落キャラにも♥で推し投票（最多は観客賞）。</p>
+      <p class="note" id="ruleNote">毎ラウンド、ステージを決めるとAIが試合を組み立てます。約3分の1が場外、残り3体以下で決勝。脱落キャラにも♥で推し投票（最多は観客賞）。</p>
     </div>
 
     <div class="panel hide" id="ctrlPanel">
@@ -179,6 +181,7 @@ textarea{min-height:110px;resize:vertical}
     </div>
     <div class="panel hide" id="rosterPanel"><h2>参加キャラ</h2><div class="grid" id="fighters"></div></div>
   </section>
+  <footer class="note" style="text-align:center;margin-top:24px">© 2026 理科室にいるけど</footer>
 </div>
 
 <script>
@@ -344,7 +347,6 @@ function show(id,on){$(id).classList.toggle("hide",!on);}
 $("startBtn").onclick=async()=>{
   actx();
   if(chars.length<2){$("startMsg").textContent="2体以上エントリーしてください";return;}
-  if(!sample){$("startMsg").textContent="AIが使えません。claude.ai でこのページを開いてください";return;}
   game={round:1,roster:chars.map(c=>({...c})),alive:chars.map(c=>c.id),out:[],reasons:{},hearts:{},hp:{}};
   show("startPanel",false);show("rosterPanel",true);
   $("ring").innerHTML=game.roster.map(ftrHTML).join("");layout();
@@ -402,11 +404,12 @@ $("fightBtn").onclick=async()=>{
   if(imgLimits){const w=list.filter(hasImg);if(w.length&&w.length<=imgLimits.maxCount){imgs=w.map(c=>toBlob(c.img));imgIds=w.map(c=>c.id);}}
   show("ctrlPanel",false);show("playPanel",true);show("abortBtn",true);show("fastBtn",false);show("skipBtn",false);
   speed=1;skipping=false;$("fastBtn").textContent="早送り";
-  telop(`${stage}で作戦会議中…（AIが試合を組み立てています）`);
+  telop(`${stage}で作戦会議中…（${sample?"AI":"おためし判定"}が試合を組み立てています）`);
   ctl=new AbortController();
   const opts={signal:ctl.signal,modelTier:$("quick").checked?"quick":"default",cache:false};if(imgs.length)opts.images=imgs;
   let r;
-  try{r=await sample.json(buildPrompt(stage,list,k,final,imgIds),opts);}
+  if(!sample){await new Promise(res=>setTimeout(res,900));r=offlineJudge(stage,list,k,final);}
+  else try{r=await sample.json(buildPrompt(stage,list,k,final,imgIds),opts);}
   catch(e){const m={cancelled:"中止しました。",rate_limited:"AIの利用が混んでいます。少し待ってからもう一度。",not_granted:"AIの利用が許可されていません。",refused:"AIがこの内容では判定できませんでした。ステージを変えてみてください。",invalid_json:"AIの答えがうまく読めませんでした。もう一度押してください。"};
     telop(m[e&&e.code]||"うまくいきませんでした。もう一度押してください。");show("playPanel",false);show("ctrlPanel",true);return;}
   show("abortBtn",false);show("fastBtn",true);show("skipBtn",true);
@@ -485,13 +488,86 @@ function renderFighters(){
     return `<div class="card ${out?"out":""} ${win&&!out?"win":""}">${cardHTML(c,extra)}</div>`;}).join("");}
 $("fighters").onclick=e=>{const id=e.target.dataset.h;if(!id)return;game.hearts[id]=(game.hearts[id]||0)+1;tone(1046,0,.08,"triangle",.06);renderFighters();};
 
+/* ---------- おためし判定（AIなし）：特性の「数＋単位」を読む ---------- */
+const QK={len:{l:"長さ",mv:"ロングリーチ"},mass:{l:"重さ",mv:"ずっしりプレス"},time:{l:"時間",mv:"見切り"},spd:{l:"速さ",mv:"ダッシュ"},force:{l:"力",mv:"おしだし"},pres:{l:"圧力",mv:"プレッシャー"},temp:{l:"温度",mv:"ねつ波"},energy:{l:"エネルギー",mv:"エネルギー砲"},power:{l:"仕事率",mv:"パワーラッシュ"},vol:{l:"体積",mv:"ボリュームアタック"},freq:{l:"振動数",mv:"バイブレーション"},volt:{l:"電圧",mv:"ビリビリ"},amp:{l:"電流",mv:"でんりゅう波"}};
+const UNITS=[ // [正規表現の単位, 種類, 基準単位への倍率]
+  ["km/h","spd",1/3.6],["m/s","spd",1],["cm/s","spd",.01],["km/s","spd",1000],
+  ["nm","len",1e-9],["μm","len",1e-6],["um","len",1e-6],["mm","len",1e-3],["cm","len",.01],["km","len",1e3],["m","len",1],
+  ["mg","mass",1e-6],["kg","mass",1],["g","mass",1e-3],["t","mass",1e3],["トン","mass",1e3],
+  ["ms","time",1e-3],["秒","time",1],["分","time",60],["時間","time",3600],["min","time",60],["h","time",3600],["s","time",1],
+  ["kN","force",1e3],["N","force",1],["hPa","pres",100],["kPa","pres",1e3],["気圧","pres",101325],["Pa","pres",1],
+  ["℃","temp",1,273],["°C","temp",1,273],["度","temp",1,273],["K","temp",1],
+  ["kJ","energy",1e3],["kcal","energy",4184],["cal","energy",4.184],["J","energy",1],["kW","power",1e3],["W","power",1],
+  ["mL","vol",1e-6],["L","vol",1e-3],["Hz","freq",1],["V","volt",1],["mA","amp",1e-3],["A","amp",1]];
+const BASE={len:1,mass:30,time:5,spd:5,force:300,pres:1e5,temp:300,energy:1e4,power:500,vol:1e-3,freq:440,volt:100,amp:1};
+function quantities(trait){
+  const t=String(trait).replace(/[０-９．]/g,ch=>String.fromCharCode(ch.charCodeAt(0)-0xFEE0)).replace(/,/g,"");const out=[];
+  for(const m of t.matchAll(/(時速|秒速|分速)\s*(\d+(?:\.\d+)?)\s*(km|m|cm)/g)){const v=+m[2],per={時速:3600,秒速:1,分速:60}[m[1]],u={km:1e3,m:1,cm:.01}[m[3]];out.push({k:"spd",si:v*u/per,raw:m[0]});}
+  const rest=t.replace(/(時速|秒速|分速)\s*\d+(?:\.\d+)?\s*(km|m|cm)/g," ");
+  const re=/(\d+(?:\.\d+)?)\s*(万|億)?\s*(km\/h|m\/s|cm\/s|km\/s|nm|μm|um|mm|cm|km|mg|kg|kN|kPa|hPa|kJ|kcal|kW|mL|mA|ms|min|Hz|気圧|トン|時間|cal|℃|°C|度|秒|分|Pa|m|g|t|h|s|N|K|J|W|L|V|A)(?![a-zA-Z])/g;
+  for(const m of rest.matchAll(re)){const u=UNITS.find(x=>x[0]===m[3]);if(!u)continue;let v=+m[1]*(m[2]==="万"?1e4:m[2]==="億"?1e8:1);
+    out.push({k:u[1],si:v*u[2]+(u[3]||0),raw:m[0].replace(/\s+/g,"")});}
+  return out;}
+function stageWeights(s){const w={};const add=(ks,x)=>ks.split(" ").forEach(k=>w[k]=(w[k]||1)*x);
+  if(/宇宙|月|火星/.test(s))add("temp pres energy",1.8),add("mass",.6);
+  if(/海|水|深/.test(s))add("pres mass",1.8),add("spd",.7);
+  if(/南極|雪|氷|冬|冷/.test(s))add("temp energy",1.9);
+  if(/火|熱|電子レンジ|夏|砂漠/.test(s))add("temp energy",1.9),add("freq",1.4);
+  if(/走|レース|リレー|かけっこ/.test(s))add("spd time",2),add("mass",.6);
+  if(/綱引き|すもう|押し|シーソー|重/.test(s))add("force mass",2);
+  if(/アリ|顕微鏡|小さ|ミクロ|すき間/.test(s))add("len vol mass",-1);
+  if(/雷|嵐|電|台風/.test(s))add("volt amp power",2),add("pres spd",1.4);
+  if(/雲|空|飛/.test(s))add("spd len",1.5),add("mass",.5);
+  return w;}
+function offlineJudge(stage,list,k,final){
+  const w=stageWeights(stage),rnd=()=>Math.random();
+  const sc=list.map(c=>{const qs=quantities(c.trait);let s=0,best=null,bs=-1e9;
+    for(const q of qs){const ww=w[q.k]??1;const v=Math.log10(Math.max(1e-12,Math.abs(q.si))/BASE[q.k]);const p=(ww<0?-v*Math.abs(ww):v*ww)+2;s+=p;if(p>bs){bs=p;best=q;}}
+    if(!qs.length)s=1;s+=rnd()*2.2;return {c,s,qs,best};});
+  sc.sort((a,b)=>a.s-b.s);
+  const outS=sc.slice(0,k),outIds=outS.map(x=>x.c.id),n=list.length;
+  const plan={};sc.forEach((x,i)=>plan[x.c.id]=outIds.includes(x.c.id)?75+Math.round(rnd()*20):Math.round(55-35*(i-k)/Math.max(1,n-k-1)));
+  const left={...plan},turns=[],acts=list.map(c=>c.id).sort(()=>rnd()-.5);
+  const T=Math.min(12,Math.max(6,n+3)),info=Object.fromEntries(sc.map(x=>[x.c.id,x]));
+  const lines=[(a,b,mv,v)=>`${a}の「${mv}」！${v?v+"の力で":""}${b}をせめる！`,(a,b,mv,v)=>`${a}が動いた！${v?v+"が":""}${b}にヒット！`,(a,b,mv,v)=>`${b}に${a}の${mv}が決まる！`,(a,b,mv,v)=>`${a}、${v?v+"を生かして":"思い切って"}${b}へ突っ込む！`];
+  for(let i=0;i<T;i++){
+    const actor=acts[i%acts.length];const cands=list.map(c=>c.id).filter(id=>id!==actor).sort((a,b)=>left[b]-left[a]);
+    const target=cands[0];const ia=info[actor],q=ia.best||(ia.qs[Math.floor(rnd()*ia.qs.length)]);
+    const mv=q?QK[q.k].mv:"体当たり";const value=q?q.raw:"";
+    let eff=rnd()<.15?"crit":rnd()<.12?"miss":rnd()<.12?"guard":"hit";let dmg=eff==="crit"?28:eff==="guard"?8:eff==="miss"?0:15+Math.round(rnd()*8);
+    if(i>=T-2&&left[target]>dmg){eff=left[target]>26?"crit":"hit";dmg=Math.min(40,left[target]);}
+    dmg=Math.min(dmg,Math.max(0,left[target]));if(eff!=="miss"&&dmg===0)eff="guard";
+    left[target]-=eff==="guard"?Math.round(dmg/3):dmg;
+    const A=byId(actor).name,B=byId(target).name;
+    turns.push({actor,target,move:mv,value,effect:eff,damage:dmg,text:eff==="miss"?`${A}の${mv}！…しかし${B}がひらりとかわした！`:eff==="guard"?`${A}の${mv}を、${B}ががっちりガード！`:eff==="crit"?`会心の一撃！${A}の${value||mv}が${B}にクリーンヒット！`:lines[i%lines.length](A,B,mv,value)});}
+  const outs=outS.map(x=>{const b=x.best;return {id:x.c.id,reason:b?`${stage}では${QK[b.k].l}が生かしにくかった。でも「${b.raw}」の${QK[b.k].l}はかっこよかった！`:`特性に「数＋単位」がなく、強さの根拠が弱かった。数字を入れればもっと強くなれる！`};});
+  // 理科ポイント：同じ種類の量を、単位をそろえて比べる
+  let physics="";const by={};sc.forEach(x=>x.qs.forEach(q=>(by[q.k]=by[q.k]||[]).push({n:x.c.name,q})));
+  const pair=Object.entries(by).find(([kk,a])=>a.length>=2&&new Set(a.map(z=>z.n)).size>=2);
+  if(pair){const [kk,a]=pair;const p=a[0],q=a.find(z=>z.n!==p.n);const r=p.q.si/q.q.si;const bu={len:"m",mass:"kg",time:"秒",spd:"m/s",force:"N",pres:"Pa",temp:"K",energy:"J",power:"W",vol:"m³",freq:"Hz",volt:"V",amp:"A"}[kk];
+    const f=v=>Math.abs(v)>=1e5||Math.abs(v)<1e-3?v.toExponential(1):(+v.toPrecision(3)).toLocaleString("ja-JP");
+    physics=`${p.n}の「${p.q.raw}」は${f(p.q.si)} ${bu}、${q.n}の「${q.q.raw}」は${f(q.q.si)} ${bu}。単位をそろえると、${r>=1?p.n:q.n}の${QK[kk].l}が約${(x=>x>=10?Math.round(x).toLocaleString("ja-JP"):+x.toPrecision(2))(r>=1?r:1/r)}倍。${kk==="temp"?"温度は絶対温度（K）にそろえて比べたよ。":"単位をそろえると、ちがう書き方でも比べられる！"}`;}
+  else physics="特性に書いた「数＋単位」が強さの根拠になる。同じ種類の量（長さどうし、重さどうし）なら、単位をそろえて比べられるよ。";
+  const bg=/宇宙|月|火星/.test(stage)?"space":/海|水|深/.test(stage)?"deep":/南極|雪|氷|冬/.test(stage)?"snow":/火|熱|電子レンジ|砂漠/.test(stage)?"fire":/雷|嵐|台風/.test(stage)?"storm":/雲|空|飛/.test(stage)?"sky":/走|野|草|綱引き|シーソー|公園/.test(stage)?"field":"lab";
+  const champ=sc[sc.length-1];
+  return {bg,intro:`${stage}に${n}体が集結！「数＋単位」が勝負のカギだ！`,turns,out:outs,physics,
+    champion:final?`${champ.c.name}、${stage}を制した！${champ.best?`「${champ.best.raw}」が決め手になった！`:""}`:undefined};}
+
+$("sampleBtn").onclick=()=>{
+  const S=[["ナノリン","大きさは0.5nm。目に見えないほど小さく、すき間ならどこでも入れる。重さはほぼ0。"],["キロメート","1歩で1km進む。体重は0.8t。時速40kmで走れるけど、急に止まれない。"],["ケルビン丸","体温を0Kから1000Kまで変えられる。寒さにも暑さにも強いが、動きはおそい（秒速1cm）。"],["ニュートンヌ","押す力は500N。重さ50kgでがっしり。押し合いならだれにも負けない。"],["ビョウ太","0.1秒ごとに動きを読む反応の速さ。体は30cm、重さ2kgと小柄。"],["パスカルル","10万Paの圧力に耐える体。水の中でも空気がなくても平気。速さは秒速2m。"]];
+  const t=Date.now();S.forEach(([name,trait],i)=>chars.push({id:"s"+(t+i).toString(36),name,by:"サンプル",trait,img:"",sample:true,created:t+i}));localSave();renderList();};
+
 /* ---------- 起動 ---------- */
 setPrev();
 (async()=>{
   const C=window.claude;
   if(C&&C.use){[db,sample,tts]=await Promise.all([C.use("db"),C.use("sample"),C.use("tts")]);
     if(sample){try{const l=await sample.limits();imgLimits=l&&l.images?l.images:null;}catch(e){imgLimits=null;}}}
-  $("mode").textContent=sample?"AI判定：使える":"AI判定：このページを claude.ai で開くと使えます";
+  $("mode").textContent=sample?"AI判定：使える":"おためし判定（AIなし）：特性の「数＋単位」で勝負が決まります";
+  if(!sample){$("quick").closest("label").classList.add("hide");
+    $("ruleNote").textContent="毎ラウンド、ステージを決めると「おためし判定」が試合を組み立てます。特性に書いた「数＋単位」がそのまま強さの根拠に。約3分の1が場外、残り3体以下で決勝。脱落キャラにも♥で推し投票（最多は観客賞）。";}
+  if(!db)$("sampleBtn").classList.remove("hide");
+  if(!sample)$("aiLink").classList.remove("hide");
   if(!tts){$("voice").closest("label").classList.add("hide");$("voice2").closest("label").classList.add("hide");}
   if(db){const timer=setTimeout(()=>{$("msg").textContent="データにまだつながりません。少し待ってください";},10000);
     db.collection("chars").onSnapshot(s=>{chars=s.docs.map(d=>({...d.data(),id:d.id}));renderList();if(!s.metadata.fromCache)clearTimeout(timer);},
