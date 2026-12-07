@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ユニクエコロシアム</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f9f2e3; --card:#fffaf0; --ink:#2b2a33; --sub:#6b6577; --line:#e4d8bf;
+  --accent:#e2574c; --ok:#2f9e6e; --out:#b9b2a5; --gold:#d9a400;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Zen Kaku Gothic New",system-ui,sans-serif;line-height:1.6}
+.rainbow{height:8px;background:linear-gradient(90deg,#e2574c,#f29c38,#f2d03b,#5cb85c,#3b8fd9,#7b5cd6)}
+header{max-width:1100px;margin:0 auto;padding:18px 16px 8px;display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px}
+h1{margin:0;font-size:clamp(28px,5vw,44px);font-weight:900;letter-spacing:.04em}
+.tag{color:var(--sub);font-size:14px}
+nav{max-width:1100px;margin:0 auto;padding:0 16px;display:flex;gap:8px}
+nav button{flex:1;max-width:220px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+button{font:inherit;font-weight:700;border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:12px;padding:10px 16px;cursor:pointer}
+button.primary{background:var(--ink);color:#fff}
+button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+button:disabled{opacity:.4;cursor:default}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px;margin-bottom:16px}
+.panel h2{margin:0 0 10px;font-size:20px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+label{display:block;font-size:13px;color:var(--sub);font-weight:700}
+input,select{font:inherit;width:100%;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:#fff}
+.stat{display:flex;gap:6px}
+.stat input{flex:1;min-width:0}
+.stat select{width:auto}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.card{background:#fff;border:2px solid var(--line);border-radius:14px;padding:12px;position:relative;transition:.4s}
+.card .name{font-weight:900;font-size:18px}
+.card .by{font-size:12px;color:var(--sub)}
+.card .stats{font-size:14px;margin-top:6px}
+.card .del{position:absolute;top:8px;right:8px;padding:2px 8px;font-size:12px;border-width:1px}
+.card.out{background:#f1ede4;border-color:var(--out);color:var(--out)}
+.card.out .name{text-decoration:line-through}
+.card.win{border-color:var(--gold);box-shadow:0 0 0 4px #f6e3a1}
+.card.danger{border-color:var(--accent)}
+.sample{font-size:11px;background:#eee;border-radius:6px;padding:0 6px;margin-left:4px}
+.topic{text-align:center;padding:18px}
+.topic .round{font-size:14px;color:var(--sub);font-weight:700}
+.topic .q{font-size:clamp(26px,5vw,40px);font-weight:900}
+.topic .hint{color:var(--sub)}
+table{width:100%;border-collapse:collapse;font-size:clamp(15px,2vw,19px)}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+td.num{font-variant-numeric:tabular-nums}
+tr.out td{color:var(--accent);font-weight:700}
+.conv{color:var(--ok);font-weight:700}
+.hide{display:none}
+.heart{border:none;background:none;font-size:15px;padding:2px 4px;color:var(--accent)}
+.champ{text-align:center;padding:24px}
+.champ .crown{font-size:56px}
+.champ .cname{font-size:clamp(28px,6vw,48px);font-weight:900}
+.note{font-size:13px;color:var(--sub)}
+@media (max-width:600px){ th:nth-child(4),td:nth-child(4){display:none} }
+</style>
+</head>
+<body>
+<div class="rainbow"></div>
+<header>
+  <h1>ユニクエコロシアム</h1>
+  <span class="tag">推しUNITキャラ バトルロワイヤル（試作）— 単位をそろえた者だけが、生き残る。</span>
+</header>
+<nav>
+  <button id="tabEntry" class="on">① エントリー</button>
+  <button id="tabBattle">② バトル</button>
+</nav>
+<main>
+  <!-- エントリー -->
+  <section id="entry">
+    <div class="panel">
+      <h2>キャラクターをエントリー</h2>
+      <div class="form">
+        <div><label>キャラ名</label><input id="fName" placeholder="例：キロメート"></div>
+        <div><label>作った人（ニックネーム）</label><input id="fBy" placeholder="例：そらまめ"></div>
+        <div><label>長さ</label><div class="stat"><input id="fLen" type="number" step="any" placeholder="数"><select id="uLen"></select></div></div>
+        <div><label>重さ</label><div class="stat"><input id="fMass" type="number" step="any" placeholder="数"><select id="uMass"></select></div></div>
+        <div><label>速さ</label><div class="stat"><input id="fSpd" type="number" step="any" placeholder="数"><select id="uSpd"></select></div></div>
+      </div>
+      <div class="row">
+        <button class="primary" id="addBtn">エントリーする</button>
+        <span id="msg" class="note"></span>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>エントリー中 <span id="count"></span></h2>
+      <div class="grid" id="list"></div>
+      <div class="row">
+        <button id="sampleBtn">サンプル（架空キャラ）を入れる</button>
+        <button id="clearBtn">全部消す</button>
+      </div>
+      <p class="note">能力値は「数＋単位」で入れます。単位はキャラごとにバラバラでOK。バトルでは単位をそろえてから比べます。</p>
+    </div>
+  </section>
+
+  <!-- バトル -->
+  <section id="battle" class="hide">
+    <div class="panel" id="startPanel">
+      <h2>バトルロワイヤルのルール</h2>
+      <ol>
+        <li>毎ラウンド「お題の量」が出る（長さ・重さ・速さ）。</li>
+        <li>まず単位がバラバラのまま「だれが一番小さい？」を予想する。</li>
+        <li>「単位をそろえる」で、全員を同じ単位に換算。</li>
+        <li>小さい順に約3分の1が脱落。</li>
+        <li>残り3人以下で決勝：<b>合体技「突進パワー」＝重さ(kg)×速さ(m/s)</b>。</li>
+        <li>脱落したキャラにも ♥（推し投票）を送れる。最多は「観客賞」。</li>
+      </ol>
+      <button class="primary" id="startBtn">バトル開始！</button>
+      <span id="startMsg" class="note"></span>
+    </div>
+    <div id="arena" class="hide">
+      <div class="panel topic">
+        <div class="round" id="roundLabel"></div>
+        <div class="q" id="topicLabel"></div>
+        <div class="hint" id="hintLabel"></div>
+      </div>
+      <div class="panel">
+        <table>
+          <thead><tr><th>キャラ</th><th>そのままの値</th><th id="thConv">そろえた値</th><th>作った人</th></tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+        <div class="row">
+          <button class="primary" id="convBtn">単位をそろえる</button>
+          <button class="primary hide" id="elimBtn">脱落者を発表</button>
+          <button class="primary hide" id="nextBtn">次のラウンドへ</button>
+          <span id="elimMsg" class="note"></span>
+        </div>
+      </div>
+      <div class="panel hide" id="champPanel">
+        <div class="champ">
+          <div class="crown">👑</div>
+          <div class="cname" id="champName"></div>
+          <div id="champBy" class="note"></div>
+          <p id="audience"></p>
+          <button id="againBtn">もう一度</button>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>参加キャラ</h2>
+        <div class="grid" id="fighters"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+// ===== 単位（基準：m・kg・m/s）=====
+const UNITS = {
+  len:  {label:"長さ", base:"m",   list:{"nm":1e-9,"μm":1e-6,"mm":1e-3,"cm":1e-2,"m":1,"km":1e3}},
+  mass: {label:"重さ", base:"kg",  list:{"mg":1e-6,"g":1e-3,"kg":1,"t":1e3}},
+  spd:  {label:"速さ", base:"m/s", list:{"cm/s":1e-2,"m/s":1,"km/h":1/3.6}}
+};
+const SAMPLES = [
+  ["ナノリン","サンプル",[0.5,"nm"],[3,"mg"],[2,"cm/s"]],
+  ["ミリマル","サンプル",[8,"mm"],[40,"g"],[0.3,"m/s"]],
+  ["センチョス","サンプル",[150,"cm"],[45,"kg"],[18,"km/h"]],
+  ["メートン","サンプル",[2,"m"],[60000,"g"],[6,"m/s"]],
+  ["キロメート","サンプル",[1.2,"km"],[0.8,"t"],[40,"km/h"]],
+  ["グラムン","サンプル",[30,"cm"],[900,"g"],[5,"m/s"]],
+  ["トンダー","サンプル",[5,"m"],[2,"t"],[1,"m/s"]],
+  ["ハヤテ","サンプル",[90,"cm"],[12,"kg"],[100,"km/h"]]
+];
+
+// ===== 保存 =====
+const KEY="unit-royale-v1";
+let chars=[];
+function load(){ try{ chars=JSON.parse(localStorage.getItem(KEY))||[] }catch(e){ chars=[] } }
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(chars)) }catch(e){} }
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function fmt(n){
+  if(n===0) return "0";
+  const a=Math.abs(n);
+  if(a<0.001||a>=1e7){
+    const e=Math.floor(Math.log10(a)); const m=+(n/10**e).toPrecision(3);
+    const sup=String(e).replace(/[-0-9]/g,c=>"⁻⁰¹²³⁴⁵⁶⁷⁸⁹"["-0123456789".indexOf(c)]);
+    return m+"×10"+sup;
+  }
+  return (+n.toPrecision(4)).toLocaleString("ja-JP",{maximumFractionDigits:6});
+}
+const toBase=(k,s)=>s[0]*UNITS[k].list[s[1]];
+
+// ===== エントリー =====
+for(const [k,sel] of [["len","uLen"],["mass","uMass"],["spd","uSpd"]]){
+  $(sel).innerHTML=Object.keys(UNITS[k].list).map(u=>`<option ${u===UNITS[k].base?"selected":""}>${u}</option>`).join("");
+}
+function addChar(name,by,len,mass,spd,sample){
+  chars.push({id:Date.now()+Math.random(),name,by,len,mass,spd,sample:!!sample,hearts:0});
+}
+$("addBtn").onclick=()=>{
+  const name=$("fName").value.trim(), by=$("fBy").value.trim();
+  const v=[+$("fLen").value,+$("fMass").value,+$("fSpd").value];
+  if(!name){ $("msg").textContent="キャラ名を入れてください"; return; }
+  if([$("fLen"),$("fMass"),$("fSpd")].some(i=>i.value==="")||v.some(x=>!(x>0))){ $("msg").textContent="能力値は0より大きい数で3つとも入れてください"; return; }
+  addChar(name,by||"ななし",[v[0],$("uLen").value],[v[1],$("uMass").value],[v[2],$("uSpd").value]);
+  save(); renderList();
+  $("msg").textContent=`「${name}」がエントリーしました！`;
+  ["fName","fLen","fMass","fSpd"].forEach(i=>$(i).value="");
+};
+$("sampleBtn").onclick=()=>{ SAMPLES.forEach(s=>addChar(...s,true)); save(); renderList(); };
+$("clearBtn").onclick=()=>{ if(confirm("エントリーを全部消しますか？")){ chars=[]; save(); renderList(); } };
+function statLine(c){ return `長さ ${c.len[0]} ${c.len[1]}／重さ ${c.mass[0]} ${c.mass[1]}／速さ ${c.spd[0]} ${c.spd[1]}`; }
+function renderList(){
+  $("count").textContent=`（${chars.length}体）`;
+  $("list").innerHTML=chars.map(c=>`<div class="card"><button class="del" data-id="${c.id}">消す</button>
+    <div class="name">${esc(c.name)}${c.sample?'<span class="sample">架空</span>':""}</div>
+    <div class="by">by ${esc(c.by)}</div><div class="stats">${statLine(c)}</div></div>`).join("")||'<p class="note">まだいません。</p>';
+  document.querySelectorAll(".del").forEach(b=>b.onclick=()=>{ chars=chars.filter(c=>c.id!=b.dataset.id); save(); renderList(); });
+}
+
+// ===== タブ =====
+function tab(t){
+  $("entry").classList.toggle("hide",t!=="entry"); $("battle").classList.toggle("hide",t!=="battle");
+  $("tabEntry").classList.toggle("on",t==="entry"); $("tabBattle").classList.toggle("on",t==="battle");
+}
+$("tabEntry").onclick=()=>tab("entry"); $("tabBattle").onclick=()=>tab("battle");
+
+// ===== バトル =====
+let game=null;
+const TOPICS=["len","mass","spd"];
+function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]} return a; }
+
+$("startBtn").onclick=()=>{
+  if(chars.length<2){ $("startMsg").textContent="2体以上エントリーしてください"; return; }
+  chars.forEach(c=>c.hearts=0); save();
+  game={round:0, alive:chars.map(c=>c.id), out:[], order:shuffle([...TOPICS]), stage:""};
+  $("startPanel").classList.add("hide"); $("arena").classList.remove("hide");
+  nextRound();
+};
+$("againBtn").onclick=()=>{ game=null; $("arena").classList.add("hide"); $("startPanel").classList.remove("hide"); $("champPanel").classList.add("hide"); };
+
+function byId(id){ return chars.find(c=>c.id==id); }
+function valueOf(c,topic){
+  if(topic==="final") return toBase("mass",c.mass)*toBase("spd",c.spd);
+  return toBase(topic,c[topic]);
+}
+function rawOf(c,topic){
+  if(topic==="final") return `${c.mass[0]} ${c.mass[1]} × ${c.spd[0]} ${c.spd[1]}`;
+  return `${c[topic][0]} ${c[topic][1]}`;
+}
+function convOf(c,topic){
+  if(topic==="final") return `${fmt(toBase("mass",c.mass))} kg × ${fmt(toBase("spd",c.spd))} m/s = <b>${fmt(valueOf(c,topic))} kg·m/s</b>`;
+  return `<b>${fmt(valueOf(c,topic))} ${UNITS[topic].base}</b>`;
+}
+
+function nextRound(){
+  game.round++;
+  const n=game.alive.length;
+  game.topic = n<=3 ? "final" : game.order[(game.round-1)%3];
+  if((game.round-1)%3===2) game.order=shuffle([...TOPICS]);
+  game.stage="guess";
+  $("roundLabel").textContent=`ROUND ${game.round}　残り ${n} 体`;
+  if(game.topic==="final"){
+    $("topicLabel").textContent="決勝：合体技「突進パワー」";
+    $("hintLabel").textContent="重さ(kg) × 速さ(m/s) で勝負！ いちばん大きいキャラが優勝。";
+  }else{
+    const u=UNITS[game.topic];
+    $("topicLabel").textContent=`お題：${u.label}`;
+    $("hintLabel").textContent=`単位がバラバラ…だれが一番小さい？ 予想してから ${u.base} にそろえよう。`;
+  }
+  $("convBtn").classList.remove("hide"); $("elimBtn").classList.add("hide"); $("nextBtn").classList.add("hide");
+  $("elimMsg").textContent=""; $("champPanel").classList.add("hide");
+  renderTable(); renderFighters();
+}
+function renderTable(){
+  const conv=game.stage!=="guess";
+  let rows=game.alive.map(byId);
+  if(conv) rows.sort((a,b)=>valueOf(a,game.topic)-valueOf(b,game.topic));
+  $("thConv").textContent = conv ? "そろえた値" : "そろえた値（？）";
+  $("tbody").innerHTML=rows.map(c=>{
+    const isOut=game.stage==="elim" && game.roundOut.includes(c.id);
+    return `<tr class="${isOut?"out":""}"><td><b>${esc(c.name)}</b>${isOut?"　脱落":""}</td>
+      <td class="num">${rawOf(c,game.topic)}</td>
+      <td class="num ${conv?"conv":""}">${conv?convOf(c,game.topic):"？"}</td><td>${esc(c.by)}</td></tr>`;
+  }).join("");
+}
+$("convBtn").onclick=()=>{
+  game.stage="conv"; renderTable();
+  $("convBtn").classList.add("hide"); $("elimBtn").classList.remove("hide");
+  $("elimMsg").textContent="予想は当たった？";
+};
+$("elimBtn").onclick=()=>{
+  const t=game.topic;
+  const sorted=game.alive.map(byId).sort((a,b)=>valueOf(a,t)-valueOf(b,t));
+  let out=[], note="";
+  if(t==="final"){
+    const top=valueOf(sorted[sorted.length-1],t);
+    let best=sorted.filter(c=>valueOf(c,t)===top);
+    if(best.length>1){ best=[best[Math.floor(Math.random()*best.length)]]; note="（同点はコイントスで決着）"; }
+    out=sorted.filter(c=>c.id!==best[0].id).map(c=>c.id);
+  }else{
+    const k=Math.max(1,Math.floor(sorted.length/3));
+    const cut=valueOf(sorted[k-1],t);
+    out=sorted.filter(c=>valueOf(c,t)<cut).map(c=>c.id);
+    const tied=sorted.filter(c=>valueOf(c,t)===cut);
+    // 同点はできるだけ残す。脱落0人になるときだけコイントス
+    if(out.length===0){
+      if(tied.length===sorted.length){ out=[tied[Math.floor(Math.random()*tied.length)].id]; note="（全員同点！コイントスで1体脱落）"; }
+      else if(tied.length>1){ out=[tied[Math.floor(Math.random()*tied.length)].id]; note="（同点はコイントスで決着）"; }
+      else out=[tied[0].id];
+    }else if(tied.length===1 && out.length<k){ out.push(tied[0].id); }
+  }
+  game.roundOut=out; game.stage="elim";
+  game.alive=game.alive.filter(id=>!out.includes(id)); game.out.push(...out);
+  renderTable(); renderFighters();
+  $("elimBtn").classList.add("hide");
+  $("elimMsg").textContent=`${out.map(id=>byId(id).name).join("・")} が脱落… ${note}`;
+  if(game.alive.length===1) showChamp(); else $("nextBtn").classList.remove("hide");
+};
+$("nextBtn").onclick=nextRound;
+
+function showChamp(){
+  const c=byId(game.alive[0]);
+  $("champName").textContent=c.name; $("champBy").textContent=`by ${c.by}`;
+  const fav=[...chars].sort((a,b)=>b.hearts-a.hearts)[0];
+  $("audience").innerHTML = fav && fav.hearts>0 ? `観客賞（♥最多）：<b>${esc(fav.name)}</b>（♥${fav.hearts}）` : "";
+  $("champPanel").classList.remove("hide");
+  $("champPanel").scrollIntoView({behavior:"smooth"});
+}
+function renderFighters(){
+  const ids=[...game.alive,...game.out];
+  $("fighters").innerHTML=ids.map(id=>{
+    const c=byId(id), out=game.out.includes(id);
+    const win=!out && game.alive.length===1;
+    return `<div class="card ${out?"out":""} ${win?"win":""}">
+      <div class="name">${esc(c.name)}</div><div class="by">by ${esc(c.by)}</div>
+      <div class="stats">${statLine(c)}</div>
+      <button class="heart" data-id="${c.id}">♥ ${c.hearts}</button></div>`;
+  }).join("");
+  document.querySelectorAll(".heart").forEach(b=>b.onclick=()=>{
+    const c=byId(b.dataset.id); c.hearts++; save(); b.textContent=`♥ ${c.hearts}`;
+    if(game.alive.length===1) showChamp();
+  });
+}
+
+load(); renderList();
+</script>
+</body>
+</html>
